@@ -9,6 +9,11 @@ import java.util.List;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+import com.popcorn.jrp.domain.response.ApiPageResponse;
+import com.popcorn.jrp.domain.response.ApiResultsResponse;
+import com.popcorn.jrp.domain.response.candidate.JobAppliedRecentlyResponse;
+import com.popcorn.jrp.domain.response.employer.RecentApplicantResponse;
+import com.popcorn.jrp.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -259,6 +264,73 @@ public class ApplicationServiceImpl implements ApplicationService {
         // Gui message toi kafka để thông báo với ứng viên
         notificationProducer.sendApplicationStatusNotification(newApplication);
         log.info("Send application status to kafka for application={}", newApplication);
+    }
+
+    @Override
+    public List<JobAppliedRecentlyResponse> getRecentAppliedJobs(Long candidateId, Integer limit) {
+        if (limit == null || limit <= 0) {
+            limit = 4; // Default 4 jobs
+        }
+
+        Pageable pageable = PageRequest.of(0, limit);
+        List<ApplicationEntity> applications = applicationRepository
+                .findRecentApplicationsByCandidateId(candidateId, pageable);
+
+        return applications.stream()
+                .map(applicationMapper::toJobAppliedRecentlyResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public ApiPageResponse<JobAppliedRecentlyResponse> getAllAppliedJobs(
+            Long candidateId, Pageable pageable) {
+
+        Page<ApplicationEntity> page = applicationRepository
+                .findAllByCandidateIdWithDetails(candidateId, pageable);
+
+        Page<JobAppliedRecentlyResponse> responsePage = page
+                .map(applicationMapper::toJobAppliedRecentlyResponse);
+
+        ApiPageResponse.Meta meta = ApiPageResponse.Meta.builder()
+                .totalItems(responsePage.getTotalElements())
+                .currentPage(responsePage.getNumber())
+                .pageSize(responsePage.getSize())
+                .totalPages(responsePage.getTotalPages())
+                .build();
+
+        return ApiPageResponse.<JobAppliedRecentlyResponse>builder()
+                .results(responsePage.getContent())
+                .meta(meta)
+                .build();
+    }
+
+    @Override
+    public boolean hasAppliedJob(Long candidateId, Long jobId) {
+        return applicationRepository.existsByCandidateIdAndJobIdAndIsDeletedFalse(
+                candidateId, jobId);
+    }
+
+    @Override
+    public ApiPageResponse<RecentApplicantResponse> getAllApplicantsByEmployer(
+            Long employerId, Pageable pageable) {
+
+        Page<ApplicationEntity> page = applicationRepository
+                .findAllApplicationsByEmployerId(employerId, pageable);
+
+        Page<RecentApplicantResponse> responsePage = page
+                .map(applicationMapper::toRecentApplicantResponse);
+
+        ApiPageResponse.Meta meta = ApiPageResponse.Meta.builder()
+                .totalItems(responsePage.getTotalElements())
+                .currentPage(responsePage.getNumber())
+                .pageSize(responsePage.getSize())
+                .totalPages(responsePage.getTotalPages())
+                .build();
+
+        return ApiPageResponse.<RecentApplicantResponse>builder()
+                .results(responsePage.getContent())
+                .meta(meta)
+                .build();
     }
 
 }
