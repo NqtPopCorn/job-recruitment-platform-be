@@ -27,7 +27,6 @@ public interface CandidateSectionMapper {
     // === DTO -> Entity (Dùng cho Create)
     // =================================================================
 
-    @Mapping(source = "category", target = "industry")
     @Mapping(target = "startTime", source = "startTime", qualifiedByName = "instantToLocalDate")
     @Mapping(target = "endTime", source = "endTime", qualifiedByName = "instantToLocalDate")
     CandidateSectionEntity toEntity(CreateCandidateAboutDto dto);
@@ -36,7 +35,6 @@ public interface CandidateSectionMapper {
     // === Entity -> DTO (Dùng cho Response Create/Update)
     // =================================================================
 
-    @Mapping(source = "industry", target = "category")
     @Mapping(source = "candidate.id", target = "candidateId")
     @Mapping(source = "startTime", target = "startTime", qualifiedByName = "localDateToInstant")
     @Mapping(source = "endTime", target = "endTime", qualifiedByName = "localDateToInstant")
@@ -60,7 +58,6 @@ public interface CandidateSectionMapper {
     // =================================================================
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(source = "category", target = "industry")
     @Mapping(target = "startTime", source = "startTime", qualifiedByName = "instantToLocalDate")
     @Mapping(target = "endTime", source = "endTime", qualifiedByName = "instantToLocalDate")
     @Mapping(target = "candidate", ignore = true)

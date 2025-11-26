@@ -2,20 +2,13 @@ package com.popcorn.jrp.controller;
 
 import java.util.List;
 
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.popcorn.jrp.domain.dto.user.UserDto;
-import com.popcorn.jrp.domain.request.user.UserQueryAdmin;
-import com.popcorn.jrp.domain.response.ApiPageResponse;
-import com.popcorn.jrp.domain.response.ApiResultsResponse;
-import com.popcorn.jrp.domain.response.user.UserAdminResponse;
 import com.popcorn.jrp.service.UserService;
 
 import jakarta.annotation.Nullable;

@@ -33,7 +33,7 @@ public class CandidateAboutController {
          */
         @PostMapping
         public ResponseEntity<ApiDataResponse<CandidateSectionBlockDto>> createCandidateAbout(
-                        @Valid @RequestBody CreateCandidateAboutDto createDto) {
+                        @RequestBody CreateCandidateAboutDto createDto) {
 
                 CandidateSectionBlockDto newSection = candidateAboutService.createCandidateAbout(createDto);
 

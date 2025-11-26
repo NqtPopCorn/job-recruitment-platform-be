@@ -141,11 +141,20 @@ public class JobServiceImpl implements JobService {
     @Transactional(readOnly = true)
     public ApiPageResponse<JobDashboardDto> getJobsForDashboard(Long companyId, Pageable pageable,
             EmployerJobQueryDto queryParams) {
+
         employerRepository.findById(companyId)
                 .orElseThrow(() -> new NotFoundException("Company with ID: " + companyId));
+
+        // Thêm sort theo createdAt DESC
+        Pageable sortedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+
         Page<JobEntity> jobs = jobRepository.findAll(
                 jobSpecification.dashboardFilter(queryParams),
-                pageable);
+                sortedPageable);
+
         return jobMapper.toApiPageResponse(jobs.map(jobMapper::toDashboardDto));
     }
 

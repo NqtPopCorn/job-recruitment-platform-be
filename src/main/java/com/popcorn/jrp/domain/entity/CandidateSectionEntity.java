@@ -30,7 +30,6 @@ public class CandidateSectionEntity extends BaseEntity {
 
     private String title;
     private String organization;
-    private String industry;
     private LocalDate startTime;
     private LocalDate endTime;
 

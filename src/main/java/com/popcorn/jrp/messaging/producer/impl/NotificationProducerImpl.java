@@ -32,7 +32,7 @@ public class NotificationProducerImpl implements NotificationProducer {
 
     private static final String APPLICATION_STATUS_TOPIC = "job-status";
 
-    // Gửi message tao notification job created toi kafka
+    // Gửi message tao notification job created toi kafka gửi cho tất cả ứng viên
     @Override
     public void sendJobCreatedCreatedNotification(JobEntity entity) {
         try {
@@ -57,7 +57,7 @@ public class NotificationProducerImpl implements NotificationProducer {
         }
     }
 
-    // Gửi message tao notification application status toi kafka
+    // Gửi message tao notification application status toi kafka tới ứng viên
     @Override
     public void sendApplicationStatusNotification(ApplicationEntity entity) {
         try {
@@ -114,6 +114,7 @@ public class NotificationProducerImpl implements NotificationProducer {
         }
     }
 
+    // Thông báo cho ứng viên thông tin đã ứng tuyển
     @Override
     public void sendApplicantAppliesNotification(ApplicationEntity entity) {
         try {

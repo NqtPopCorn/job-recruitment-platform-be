@@ -2,11 +2,15 @@ package com.popcorn.jrp.exception;
 
 import com.popcorn.jrp.domain.response.ApiDataResponse;
 import com.popcorn.jrp.domain.response.ApiNoDataResponse;
-import com.popcorn.jrp.domain.response.candidate.CandidateDetailsResponse;
-import org.springframework.http.HttpStatusCode;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
@@ -48,4 +52,24 @@ public class GlobalExceptionHandler {
                                                 .message(e.getMessage())
                                                 .build());
         }
+
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<ApiDataResponse<Object>> handleValidationExceptions(
+                        MethodArgumentNotValidException ex) {
+
+                Map<String, String> errors = new HashMap<>();
+                ex.getBindingResult().getAllErrors().forEach(error -> {
+                        String fieldName = ((FieldError) error).getField();
+                        String message = error.getDefaultMessage();
+                        errors.put(fieldName, message);
+                });
+
+                return ResponseEntity.badRequest().body(
+                                ApiDataResponse.builder()
+                                                .statusCode(HttpStatus.BAD_REQUEST.value())
+                                                .message("Validation failed")
+                                                .data(errors)
+                                                .build());
+        }
+
 }

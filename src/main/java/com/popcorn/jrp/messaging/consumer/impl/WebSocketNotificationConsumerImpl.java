@@ -37,6 +37,7 @@ public class WebSocketNotificationConsumerImpl implements WebSocketNotificationC
 
             // Send notification to WebSocket clients
             String destination = "/topic/notifications/" + jobNotificationDto.getUserId();
+            log.info("destination of notification: " + destination);
             messagingTemplate.convertAndSend(destination, jobNotificationDto);
 
         } catch (JsonProcessingException e) {

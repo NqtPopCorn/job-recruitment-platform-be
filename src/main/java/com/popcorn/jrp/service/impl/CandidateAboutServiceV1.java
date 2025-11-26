@@ -16,6 +16,8 @@ import com.popcorn.jrp.domain.mapper.CandidateSectionMapper;
 import com.popcorn.jrp.repository.CandidateRepository;
 import com.popcorn.jrp.repository.CandidateSectionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor // Tự động inject các dependency final qua constructor
+@Slf4j
 public class CandidateAboutServiceV1 implements CandidateAboutService {
 
     private final CandidateSectionRepository candidateSectionRepository;
@@ -34,11 +37,13 @@ public class CandidateAboutServiceV1 implements CandidateAboutService {
     @Override
     @Transactional
     public CandidateSectionBlockDto createCandidateAbout(CreateCandidateAboutDto createDto) {
+        log.info("Start to create CandidateSection");
         CandidateEntity candidate = candidateRepository.findById(createDto.getCandidateId())
                 .orElseThrow(() -> new NotFoundException(
                         "Candidate với ID: " + createDto.getCandidateId()));
         CandidateSectionEntity newSection = candidateSectionMapper.toEntity(createDto);
         newSection.setCandidate(candidate);
+        log.info("New CandidateSection: {}", newSection);
 
         CandidateSectionEntity savedSection = candidateSectionRepository.save(newSection);
 
@@ -72,12 +77,12 @@ public class CandidateAboutServiceV1 implements CandidateAboutService {
             return List.of();
         }
 
-        // 2. Gom nhóm các section theo `industry` (tức là `category`)
-        Map<String, List<CandidateSectionEntity>> groupedByIndustry = allSections.stream()
-                .collect(Collectors.groupingBy(CandidateSectionEntity::getIndustry));
+        // 2. Gom nhóm các section theo `category`
+        Map<String, List<CandidateSectionEntity>> groupedByCategory = allSections.stream()
+                .collect(Collectors.groupingBy(CandidateSectionEntity::getCategory));
 
         // 3. Chuyển đổi map đã gom nhóm thành List<CandidateSectionCategoryDto>
-        return groupedByIndustry.entrySet().stream()
+        return groupedByCategory.entrySet().stream()
                 .map(entry -> {
                     String categoryName = entry.getKey();
                     List<CandidateSectionEntity> sectionsInCategory = entry.getValue();
@@ -90,10 +95,6 @@ public class CandidateAboutServiceV1 implements CandidateAboutService {
                     CandidateSectionCategoryDto categoryDto = new CandidateSectionCategoryDto();
                     categoryDto.setCategory(categoryName);
                     categoryDto.setBlockList(blockList);
-
-                    // TODO: Thêm logic để xác định themeColor dựa trên categoryName nếu cần
-                    // Ví dụ: if (categoryName.equals("Works & Experiences"))
-                    // categoryDto.setThemeColor("theme-blue");
 
                     if (categoryName.equals("Works & Experiences"))
                         categoryDto.setThemeColor("theme-blue");
